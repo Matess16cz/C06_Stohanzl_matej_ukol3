@@ -5,6 +5,8 @@ import graphics.mesh.Curve;
 import graphics.mesh.Solid;
 import graphics.mesh.Tetrahedron;
 import graphics.mesh.HexagonalPrism;
+import graphics.mesh.ConicalSpiral;
+import transforms.Mat4Identity;
 import graphics.rasterizer.GraphicsLineRasterizer;
 import graphics.rasterizer.WireframeMeshRenderer;
 import transforms.*;
@@ -29,6 +31,7 @@ public class Controller {
 
     private final Tetrahedron tetrahedron;
     private final HexagonalPrism hexagonalPrism;
+    private final ConicalSpiral conicalSpiral;
     private final Canvas canvas;
     private final Toolbar toolbar;
     private final CameraController cameraController;
@@ -51,8 +54,7 @@ public class Controller {
 
         this.tetrahedron = new Tetrahedron();
         this.hexagonalPrism = new HexagonalPrism();
-        toolbar.registerShapeOption("Krychle");
-        toolbar.getShapeOptions().get("Krychle").setSelected(true);
+        this.conicalSpiral = new ConicalSpiral();
         this.cameraController = new CameraController(canvas, this::render, 0.1, 100.0);
 
         Point3D[] body = {
@@ -156,6 +158,16 @@ public class Controller {
                 camera,
                 projection,
                 Color.magenta.getRGB()
+        );
+
+        Mat4 spiralModel = new Mat4Identity();
+
+        meshRenderer.renderTransformed(
+                conicalSpiral,
+                spiralModel,
+                camera,
+                projection,
+                Color.green.getRGB()
         );
 
         meshRenderer.renderTransformed(coons, camera, projection, Color.white.getRGB());
