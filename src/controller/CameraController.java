@@ -5,6 +5,7 @@ import transforms.Mat4;
 import transforms.Mat4PerspRH;
 import transforms.Vec3D;
 import view.Canvas;
+import transforms.Mat4OrthoRH;
 
 import java.awt.Point;
 import java.awt.event.KeyEvent;
@@ -16,7 +17,9 @@ public final class CameraController extends MouseAdapter {
     private Camera camera;
     private Point lastPosition;
     private final Canvas canvas;
-    private final Mat4 projection;
+    private final Mat4 perspectiveProjection;
+    private final Mat4 orthogonalProjection;
+    private boolean perspective = true;
     private final Runnable onCameraChanged;
 
     public CameraController(Canvas canvas, Runnable onCameraChanged, double near, double far) {
@@ -24,7 +27,13 @@ public final class CameraController extends MouseAdapter {
         this.onCameraChanged = onCameraChanged;
         int width = canvas.getRaster().getWidth();
         int height = canvas.getRaster().getHeight();
-        this.projection = createProjection(width, height, near, far);
+        this.perspectiveProjection = createProjection(width, height, near, far);
+
+        double aspect = (double) width / height;
+
+        this.orthogonalProjection = new Mat4OrthoRH(
+                2.5 * aspect, 2.5, near, far
+        );
         reset();
     }
 
@@ -36,9 +45,9 @@ public final class CameraController extends MouseAdapter {
             case KeyEvent.VK_D -> camera = camera.right(0.1);
             case KeyEvent.VK_Q -> camera = camera.addAzimuth(-0.05);
             case KeyEvent.VK_E -> camera = camera.addAzimuth(0.05);
-            case KeyEvent.VK_SHIFT -> camera = camera.down(0.1);
-            case KeyEvent.VK_CONTROL -> camera = camera.forward(0.1);
-            case KeyEvent.VK_SPACE -> camera = camera.up(0.1);
+            case KeyEvent.VK_P -> perspective = !perspective;
+            case KeyEvent.VK_SHIFT -> camera = camera.up(0.1);
+            case KeyEvent.VK_CONTROL -> camera = camera.down(0.1);
             default -> {
                 return false;
             }
@@ -48,6 +57,7 @@ public final class CameraController extends MouseAdapter {
 
     public void reset() {
         camera = new Camera(new Vec3D(-2.0, 0.0, 0.0), 0.0, 0.0, 1.0, true);
+        perspective = true;
     }
 
     @Override
@@ -93,7 +103,7 @@ public final class CameraController extends MouseAdapter {
     }
 
     public Mat4 getProjection() {
-        return projection;
+        return perspective ? perspectiveProjection : orthogonalProjection;
     }
 
 }
