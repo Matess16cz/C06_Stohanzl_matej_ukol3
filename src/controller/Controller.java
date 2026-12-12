@@ -1,10 +1,10 @@
 package controller;
 
-import graphics.mesh.Arrow;
-import graphics.mesh.Cube;
+
 import graphics.mesh.Curve;
 import graphics.mesh.Solid;
 import graphics.mesh.Tetrahedron;
+import graphics.mesh.HexagonalPrism;
 import graphics.rasterizer.GraphicsLineRasterizer;
 import graphics.rasterizer.WireframeMeshRenderer;
 import transforms.*;
@@ -26,9 +26,9 @@ import static javax.swing.KeyStroke.getKeyStroke;
 
 public class Controller {
 
-    private final Arrow arrow;
-    private final Cube testCube;
+
     private final Tetrahedron tetrahedron;
+    private final HexagonalPrism hexagonalPrism;
     private final Canvas canvas;
     private final Toolbar toolbar;
     private final CameraController cameraController;
@@ -49,9 +49,8 @@ public class Controller {
         this.coons = Curve.coons();
 
 
-        this.arrow = new Arrow();
-        this.testCube = new Cube();
         this.tetrahedron = new Tetrahedron();
+        this.hexagonalPrism = new HexagonalPrism();
         toolbar.registerShapeOption("Krychle");
         toolbar.getShapeOptions().get("Krychle").setSelected(true);
         this.cameraController = new CameraController(canvas, this::render, 0.1, 100.0);
@@ -78,10 +77,8 @@ public class Controller {
 
     private void registerToolbarActions() {
         toolbar.getAxesCheckBox().addActionListener(_ -> render());
-        toolbar.getArrowCheckBox().addActionListener(_ -> render());
         toolbar.getResetButton().addActionListener(_ -> resetScene());
         toolbar.getShapesButton().addActionListener(_ -> showShapesMenu());
-        toolbar.getShapeOptions().get("Krychle").addActionListener(_ -> render());
     }
 
     private void showShapesMenu() {
@@ -151,19 +148,18 @@ public class Controller {
                 Color.cyan.getRGB()
         );
 
+        Mat4 prismModel = new Mat4Transl(0.0, -0.85, 0.0);
+
+        meshRenderer.renderTransformed(
+                hexagonalPrism,
+                prismModel,
+                camera,
+                projection,
+                Color.magenta.getRGB()
+        );
+
         meshRenderer.renderTransformed(coons, camera, projection, Color.white.getRGB());
 
-        // Draw the arrow only when its checkbox is selected.
-        if (toolbar.getArrowCheckBox().isSelected()) {
-            meshRenderer.renderTransformed(arrow, camera, projection, Color.white.getRGB());
-        }
-
-        // Draw the cube only when its option in the Shapes menu is selected.
-        if (toolbar.getShapeOptions().get("Krychle").isSelected()) {
-            // Rotate the cube 45 degrees around Z, then move it 0.85 units along negative Y.
-            Mat4 cubeModel = new Mat4RotZ(Math.toRadians(45.0)).mul(new Mat4Transl(0.0, -0.85, 0.0));
-            meshRenderer.renderTransformed(testCube, cubeModel, camera, projection, Color.orange.getRGB());
-        }
 
         // Draw the X, Y, and Z axes only when selected; apply view and projection, but no object model transform.
         if (toolbar.getAxesCheckBox().isSelected()) {
@@ -176,8 +172,6 @@ public class Controller {
 
     private void resetScene() {
         toolbar.getAxesCheckBox().setSelected(false);
-        toolbar.getArrowCheckBox().setSelected(true);
-        toolbar.getShapeOptions().get("Krychle").setSelected(true);
         cameraController.reset();
         render();
     }

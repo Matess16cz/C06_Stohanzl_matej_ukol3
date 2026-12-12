@@ -24,7 +24,6 @@ public final class Toolbar extends JPanel {
 
     private final Button resetButton;
     private final Button shapesButton;
-    private final CheckBox arrowCheckBox;
     private final CheckBox axesCheckBox;
     private final JPopupMenu shapesPopup;
     private final JPanel shapeOptionsPanel = new JPanel();
@@ -55,10 +54,6 @@ public final class Toolbar extends JPanel {
         shapesControl.setBorder(BorderFactory.createEmptyBorder(0, 2, 0, 6));
         shapesControl.add(shapesButton, BorderLayout.CENTER);
         controls.add(shapesControl);
-
-        arrowCheckBox = new CheckBox("Šipka");
-        arrowCheckBox.setSelected(true);
-        arrowCheckBox.setToolTipText("Zobrazit nebo skrýt šipku");
 
         axesCheckBox = new CheckBox("Osy");
         axesCheckBox.setFont(axesCheckBox.getFont().deriveFont(Font.BOLD, 12f));
@@ -97,7 +92,6 @@ public final class Toolbar extends JPanel {
         shapeOptionsPanel.setOpaque(false);
         shapeOptionsPanel.setLayout(new BoxLayout(shapeOptionsPanel, BoxLayout.Y_AXIS));
         contents.add(shapeOptionsPanel, BorderLayout.CENTER);
-        contents.add(arrowCheckBox, BorderLayout.SOUTH);
         popup.add(contents);
         return popup;
     }
@@ -123,10 +117,6 @@ public final class Toolbar extends JPanel {
 
     public CheckBox getAxesCheckBox() {
         return axesCheckBox;
-    }
-
-    public CheckBox getArrowCheckBox() {
-        return arrowCheckBox;
     }
 
     public JPopupMenu getShapesPopup() {
