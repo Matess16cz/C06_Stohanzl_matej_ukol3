@@ -12,6 +12,7 @@ import transforms.Point3D;
 
 import java.awt.Color;
 import java.util.List;
+import java.awt.geom.Line2D;
 
 public final class WireframeMeshRenderer implements MeshRenderer {
 
@@ -83,4 +84,40 @@ public final class WireframeMeshRenderer implements MeshRenderer {
         }
     }
 
+    // Výpočet nejmenší vzdálenosti kurzoru od hran tělesa
+    public double distanceToSolid(Solid solid, Mat4 model,
+                                  Camera camera, Mat4 projection,
+                                  int mouseX, int mouseY) {
+
+        Mat4 transform = model.mul(camera.getViewMatrix()).mul(projection);
+
+        IndexBuffer indices = solid.getIndexBuffer();
+        VertexBuffer vertices = solid.getVertexBuffer();
+
+        double minDistance = Double.POSITIVE_INFINITY;
+
+        for (int i = 0; i < indices.size(); i += 2) {
+            Point3D point1 = vertices.get(indices.get(i)).mul(transform);
+            Point3D point2 = vertices.get(indices.get(i + 1)).mul(transform);
+
+            var clipped = LineClipper.clip(point1, point2);
+
+            if (clipped.isEmpty()) {
+                continue;
+            }
+
+            Point2D start = viewport.toWindow(clipped.get().start());
+            Point2D end = viewport.toWindow(clipped.get().end());
+
+            double distance = Line2D.ptSegDist(
+                    start.getX(), start.getY(),
+                    end.getX(), end.getY(),
+                    mouseX, mouseY
+            );
+
+            minDistance = Math.min(minDistance, distance);
+        }
+
+        return minDistance;
+    }
 }

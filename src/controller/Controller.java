@@ -18,6 +18,8 @@ import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 import javax.swing.AbstractAction;
 import javax.swing.SwingUtilities;
@@ -40,6 +42,13 @@ public class Controller {
     private final WireframeMeshRenderer meshRenderer;
 
     private Solid coons;
+    // Aktuálně vybrané těleso
+    private Solid selectedSolid = null;
+    // Modelové matice jednotlivých těles
+    private Mat4 tetrahedronModel = new Mat4Transl(0.0, 0.85, 0.0);
+    private Mat4 prismModel = new Mat4Transl(0.0, -0.85, 0.0);
+    private Mat4 spiralModel = new Mat4Identity();
+    private Mat4 torusModel = new Mat4Transl(0.0, 0.0, -0.75);
 
     public Controller(Canvas canvas, Toolbar toolbar) {
         this.canvas = canvas;
@@ -137,50 +146,101 @@ public class Controller {
 
         canvas.addMouseMotionListener(cameraController);
         canvas.addMouseListener(cameraController);
+        // Výběr tělesa levým tlačítkem myši
+        canvas.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
+                    selectSolid(e.getX(), e.getY());
+                }
+            }
+        });
+    }
+
+    // Výběr tělesa podle vzdálenosti kurzoru od jeho hran
+    private void selectSolid(int mouseX, int mouseY) {
+        Camera camera = cameraController.getCamera();
+        Mat4 projection = cameraController.getProjection();
+
+        Solid[] solids = {
+                tetrahedron,
+                hexagonalPrism,
+                conicalSpiral,
+                torus
+        };
+
+        Mat4[] models = {
+                tetrahedronModel,
+                prismModel,
+                spiralModel,
+                torusModel
+        };
+
+        double minDistance = 8.0;
+        selectedSolid = null;
+
+        for (int i = 0; i < solids.length; i++) {
+            double distance = meshRenderer.distanceToSolid(
+                    solids[i],
+                    models[i],
+                    camera,
+                    projection,
+                    mouseX,
+                    mouseY
+            );
+
+            if (distance < minDistance) {
+                minDistance = distance;
+                selectedSolid = solids[i];
+            }
+        }
+
+        render();
     }
 
     private void render() {
         canvas.clear();
         Camera camera = cameraController.getCamera();
         Mat4 projection = cameraController.getProjection();
-        Mat4 tetrahedronModel = new Mat4Transl(0.0, 0.85, 0.0);
 
         meshRenderer.renderTransformed(
                 tetrahedron,
                 tetrahedronModel,
                 camera,
                 projection,
-                Color.cyan.getRGB()
+                selectedSolid == tetrahedron
+                        ? Color.yellow.getRGB()
+                        : Color.cyan.getRGB()
         );
-
-        Mat4 prismModel = new Mat4Transl(0.0, -0.85, 0.0);
 
         meshRenderer.renderTransformed(
                 hexagonalPrism,
                 prismModel,
                 camera,
                 projection,
-                Color.magenta.getRGB()
+                selectedSolid == hexagonalPrism
+                        ? Color.yellow.getRGB()
+                        : Color.magenta.getRGB()
         );
-
-        Mat4 spiralModel = new Mat4Identity();
 
         meshRenderer.renderTransformed(
                 conicalSpiral,
                 spiralModel,
                 camera,
                 projection,
-                Color.green.getRGB()
+                selectedSolid == conicalSpiral
+                        ? Color.yellow.getRGB()
+                        : Color.green.getRGB()
         );
-
-        Mat4 torusModel = new Mat4Transl(0.0, 0.0, -0.75);
 
         meshRenderer.renderTransformed(
                 torus,
                 torusModel,
                 camera,
                 projection,
-                Color.orange.getRGB()
+                selectedSolid == torus
+                        ? Color.yellow.getRGB()
+                        : Color.orange.getRGB()
         );
 
         meshRenderer.renderTransformed(coons, camera, projection, Color.white.getRGB());
@@ -197,6 +257,7 @@ public class Controller {
 
     private void resetScene() {
         toolbar.getAxesCheckBox().setSelected(false);
+        selectedSolid = null;
         cameraController.reset();
         render();
     }
