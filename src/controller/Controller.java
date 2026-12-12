@@ -6,6 +6,7 @@ import graphics.mesh.Solid;
 import graphics.mesh.Tetrahedron;
 import graphics.mesh.HexagonalPrism;
 import graphics.mesh.ConicalSpiral;
+import graphics.mesh.Torus;
 import transforms.Mat4Identity;
 import graphics.rasterizer.GraphicsLineRasterizer;
 import graphics.rasterizer.WireframeMeshRenderer;
@@ -32,6 +33,7 @@ public class Controller {
     private final Tetrahedron tetrahedron;
     private final HexagonalPrism hexagonalPrism;
     private final ConicalSpiral conicalSpiral;
+    private final Torus torus;
     private final Canvas canvas;
     private final Toolbar toolbar;
     private final CameraController cameraController;
@@ -55,6 +57,7 @@ public class Controller {
         this.tetrahedron = new Tetrahedron();
         this.hexagonalPrism = new HexagonalPrism();
         this.conicalSpiral = new ConicalSpiral();
+        this.torus = new Torus();
         this.cameraController = new CameraController(canvas, this::render, 0.1, 100.0);
 
         Point3D[] body = {
@@ -168,6 +171,16 @@ public class Controller {
                 camera,
                 projection,
                 Color.green.getRGB()
+        );
+
+        Mat4 torusModel = new Mat4Transl(0.0, 0.0, -0.75);
+
+        meshRenderer.renderTransformed(
+                torus,
+                torusModel,
+                camera,
+                projection,
+                Color.orange.getRGB()
         );
 
         meshRenderer.renderTransformed(coons, camera, projection, Color.white.getRGB());
