@@ -44,9 +44,7 @@ public class Controller {
     private final Solid coons;
     private final Solid ferguson;
     private final Solid bezier;
-    // Aktuálně vybrané těleso
     private Solid selectedSolid = null;
-    // Modelové matice jednotlivých těles
     private Mat4 tetrahedronModel = new Mat4Transl(0.0, 0.85, 0.0);
     private Mat4 prismModel = new Mat4Transl(0.0, -0.85, 0.0);
     private Mat4 spiralModel = new Mat4Identity();
@@ -88,7 +86,6 @@ public class Controller {
         toolbar.getResetButton().addActionListener(_ -> resetScene());
         toolbar.getShapesButton().addActionListener(_ -> showShapesMenu());
 
-        // Překreslení scény při změně viditelnosti objektu
         toolbar.getShapeOptions().values().forEach(option ->
                 option.addActionListener(e -> {
                     selectedSolid = null;
@@ -96,7 +93,6 @@ public class Controller {
                 })
         );
 
-        // Zobrazení všech objektů
         toolbar.getShowAllButton().addActionListener(e -> {
             toolbar.getShapeOptions().values().forEach(option ->
                     option.setSelected(true)
@@ -104,7 +100,6 @@ public class Controller {
             render();
         });
 
-// Skrytí všech objektů
         toolbar.getHideAllButton().addActionListener(e -> {
             toolbar.getShapeOptions().values().forEach(option ->
                     option.setSelected(false)
@@ -114,7 +109,6 @@ public class Controller {
         });
     }
 
-    // Registrace objektů do nabídky zobrazovaných tvarů
     private void registerShapeOptions() {
         toolbar.registerShapeOption("Čtyřstěn");
         toolbar.registerShapeOption("Šestiboký hranol");
@@ -125,7 +119,6 @@ public class Controller {
         toolbar.registerShapeOption("Coonsova kubika");
     }
 
-    // Kontrola viditelnosti objektu
     private boolean isShapeVisible(String shapeName) {
         return toolbar.getShapeOptions().get(shapeName).isSelected();
     }
@@ -159,7 +152,6 @@ public class Controller {
     }
 
     private void registerResetShortcut() {
-        // A window-level binding lets R reset the scene even when the canvas does not have focus.
         canvas.getInputMap(WHEN_IN_FOCUSED_WINDOW).put(getKeyStroke(KeyEvent.VK_R, 0), "resetScene");
         canvas.getActionMap().put("resetScene", new AbstractAction() {
             @Override
@@ -182,7 +174,6 @@ public class Controller {
 
         canvas.addMouseMotionListener(cameraController);
         canvas.addMouseListener(cameraController);
-        // Výběr tělesa levým tlačítkem myši
         canvas.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -193,7 +184,6 @@ public class Controller {
         });
     }
 
-    // Výběr tělesa podle vzdálenosti kurzoru od jeho hran
     private void selectSolid(int mouseX, int mouseY) {
         Camera camera = cameraController.getCamera();
         Mat4 projection = cameraController.getProjection();
@@ -224,7 +214,6 @@ public class Controller {
 
         for (int i = 0; i < solids.length; i++) {
 
-            // Skrytá tělesa nelze vybrat
             if (!isShapeVisible(shapeNames[i])) {
                 continue;
             }
@@ -247,7 +236,6 @@ public class Controller {
         render();
     }
 
-    // Aplikace transformace na vybrané těleso
     private void transformSelectedSolid(Mat4 transformation) {
         if (selectedSolid == tetrahedron) {
             tetrahedronModel = tetrahedronModel.mul(transformation);
@@ -260,7 +248,6 @@ public class Controller {
         }
     }
 
-    // Transformace tělesa kolem jeho vlastního počátku
     private void transformSelectedSolidLocal(Mat4 transformation) {
         if (selectedSolid == tetrahedron) {
             tetrahedronModel = transformation.mul(tetrahedronModel);
@@ -273,7 +260,6 @@ public class Controller {
         }
     }
 
-    // Ovládání transformací vybraného tělesa
     private boolean handleSolidKeyPressed(int keyCode) {
         if (selectedSolid == null) {
             return false;
@@ -298,32 +284,27 @@ public class Controller {
             case KeyEvent.VK_PAGE_DOWN ->
                     transformSelectedSolid(new Mat4Transl(-0.1, 0, 0));
 
-            // Rotace kolem osy X
             case KeyEvent.VK_1 ->
                     transformSelectedSolidLocal(new Mat4RotX(0.1));
 
             case KeyEvent.VK_2 ->
                     transformSelectedSolidLocal(new Mat4RotX(-0.1));
 
-// Rotace kolem osy Y
             case KeyEvent.VK_3 ->
                     transformSelectedSolidLocal(new Mat4RotY(0.1));
 
             case KeyEvent.VK_4 ->
                     transformSelectedSolidLocal(new Mat4RotY(-0.1));
 
-// Rotace kolem osy Z
             case KeyEvent.VK_5 ->
                     transformSelectedSolidLocal(new Mat4RotZ(0.1));
 
             case KeyEvent.VK_6 ->
                     transformSelectedSolidLocal(new Mat4RotZ(-0.1));
 
-            // Zvětšení tělesa
             case KeyEvent.VK_PLUS, KeyEvent.VK_ADD, KeyEvent.VK_EQUALS ->
                     transformSelectedSolidLocal(new Mat4Scale(1.1));
 
-// Zmenšení tělesa
             case KeyEvent.VK_MINUS, KeyEvent.VK_SUBTRACT ->
                     transformSelectedSolidLocal(new Mat4Scale(1.0 / 1.1));
 
@@ -389,7 +370,6 @@ public class Controller {
         }
 
         if (isShapeVisible("Fergusonova kubika")){
-            // Vykreslení Fergusonovy kubiky
             meshRenderer.renderTransformed(
                     ferguson,
                     tetrahedronModel,
@@ -400,7 +380,6 @@ public class Controller {
         }
 
         if (isShapeVisible("Bézierova kubika")){
-            // Vykreslení Bézierovy kubiky
             meshRenderer.renderTransformed(
                     bezier,
                     prismModel,
@@ -411,7 +390,6 @@ public class Controller {
         }
 
         if (isShapeVisible("Coonsova kubika")){
-            // Vykreslení Coonsovy kubiky
             meshRenderer.renderTransformed(
                     coons,
                     torusModel,
@@ -421,7 +399,6 @@ public class Controller {
             );
         }
 
-        // Draw the X, Y, and Z axes only when selected; apply view and projection, but no object model transform.
         if (toolbar.getAxesCheckBox().isSelected()) {
             meshRenderer.renderLine(new Point3D(-1.1, 0.0, 0.0), new Point3D(1.1, 0.0, 0.0), camera, projection, Color.red.getRGB());
             meshRenderer.renderLine(new Point3D(0.0, -1.1, 0.0), new Point3D(0.0, 1.1, 0.0), camera, projection, Color.green.getRGB());
@@ -433,12 +410,10 @@ public class Controller {
     private void resetScene() {
         toolbar.getAxesCheckBox().setSelected(false);
         selectedSolid = null;
-        // Obnovení viditelnosti všech objektů
         toolbar.getShapeOptions().values().forEach(option ->
                 option.setSelected(true)
         );
 
-        // Obnovení původních modelových matic
         tetrahedronModel = new Mat4Transl(0.0, 0.85, 0.0);
         prismModel = new Mat4Transl(0.0, -0.85, 0.0);
         spiralModel = new Mat4Identity();
