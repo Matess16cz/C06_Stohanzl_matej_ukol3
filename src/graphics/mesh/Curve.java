@@ -8,7 +8,7 @@ import transforms.Point3D;
 
 public class Curve extends Solid {
 
-    private static final int SEGMENTS = 16;
+    private static final int SEGMENTS = 100;
 
     protected Curve(Cubic cubic) {
         super(
@@ -40,13 +40,14 @@ public class Curve extends Solid {
 
     public static Curve coons() {
         return new Curve(
-            Cubic.COONS,
-            new Point3D[] {
-                new Point3D(0, -1.1, 0),
-                new Point3D(0, -3.7, 0.32),
-                new Point3D(0, -0.37, -0.28),
-                new Point3D(0, 1.1, 0),
-            }
+                Cubic.COONS,
+                new Point3D[] {
+                        // Řídicí body Coonsovy kubiky
+                        new Point3D(-0.8, -1.32, -4.0),
+                        new Point3D(0.2, -0.4, 0.8),
+                        new Point3D(0, 0.4, 0.8),
+                        new Point3D(-0.2, 1.32, -4.0)
+                }
         );
     }
 
@@ -54,10 +55,30 @@ public class Curve extends Solid {
         return new Curve(
                 Cubic.FERGUSON,
                 new Point3D[] {
-                    new Point3D(0, -1.1, 0),
-                    new Point3D(0, -3.7, 0.32),
-                    new Point3D(0, -0.37, -0.28),
-                    new Point3D(0, 1.1, 0),
+                        // Počáteční a koncový vrchol čtyřstěnu
+                        new Point3D(-0.4, -0.3, -0.3),
+                        new Point3D(0, 0, 0.4),
+
+                        // Počáteční a koncový tečný vektor
+                        new Point3D(0.5, -1.5, 0.5, 0),
+                        new Point3D(-0.5, 1.5, -0.5, 0)
+                }
+        );
+    }
+
+    public static Curve bezier() {
+        return new Curve(
+                Cubic.BEZIER,
+                new Point3D[] {
+                        // Počáteční vrchol dolní podstavy
+                        new Point3D(0.3, 0, -0.3),
+
+                        // Řídicí body křivky
+                        new Point3D(0.6, -0.8, -0.4),
+                        new Point3D(-0.4, -0.8, 0.4),
+
+                        // Koncový vrchol horní podstavy
+                        new Point3D(0.3, 0, 0.3)
                 }
         );
     }

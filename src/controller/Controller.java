@@ -41,7 +41,9 @@ public class Controller {
     private final CameraController cameraController;
     private final WireframeMeshRenderer meshRenderer;
 
-    private Solid coons;
+    private final Solid coons;
+    private final Solid ferguson;
+    private final Solid bezier;
     // Aktuálně vybrané těleso
     private Solid selectedSolid = null;
     // Modelové matice jednotlivých těles
@@ -61,6 +63,8 @@ public class Controller {
         );
 
         this.coons = Curve.coons();
+        ferguson = Curve.ferguson();
+        bezier = Curve.bezier();
 
 
         this.tetrahedron = new Tetrahedron();
@@ -68,17 +72,6 @@ public class Controller {
         this.conicalSpiral = new ConicalSpiral();
         this.torus = new Torus();
         this.cameraController = new CameraController(canvas, this::render, 0.1, 100.0);
-
-        Point3D[] body = {
-            new Point3D(0.0, -0.8, 0.0), // počáteční bod
-            new Point3D(0.0, -0.4, 0.7),  // řídící bod
-            new Point3D(0.0, 0.4, 0.7),  // řídící bod
-            new Point3D(0.0, 0.8, 0.0), // koneční bod
-        };
-
-        Cubic coon = new Cubic(Cubic.COONS, body);
-        Point3D point3D = coon.compute(0.5);
-        System.out.println(point3D.toString());
     }
 
     public void init() {
@@ -332,7 +325,32 @@ public class Controller {
                         : Color.orange.getRGB()
         );
 
-        meshRenderer.renderTransformed(coons, camera, projection, Color.white.getRGB());
+        // Vykreslení Fergusonovy kubiky
+        meshRenderer.renderTransformed(
+                ferguson,
+                tetrahedronModel,
+                camera,
+                projection,
+                new Color(255, 100, 100).getRGB()
+        );
+
+        // Vykreslení Bézierovy kubiky
+        meshRenderer.renderTransformed(
+                bezier,
+                prismModel,
+                camera,
+                projection,
+                new Color(100, 150, 255).getRGB()
+        );
+
+// Vykreslení Coonsovy kubiky
+        meshRenderer.renderTransformed(
+                coons,
+                torusModel,
+                camera,
+                projection,
+                new Color(255, 150, 220).getRGB()
+        );
 
 
         // Draw the X, Y, and Z axes only when selected; apply view and projection, but no object model transform.
