@@ -138,7 +138,8 @@ public class Controller {
         canvas.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                if (cameraController.handleKeyPressed(e.getKeyCode())) {
+                if (cameraController.handleKeyPressed(e.getKeyCode())
+                        || handleSolidKeyPressed(e.getKeyCode())) {
                     render();
                 }
             }
@@ -196,6 +197,94 @@ public class Controller {
         }
 
         render();
+    }
+
+    // Aplikace transformace na vybrané těleso
+    private void transformSelectedSolid(Mat4 transformation) {
+        if (selectedSolid == tetrahedron) {
+            tetrahedronModel = tetrahedronModel.mul(transformation);
+        } else if (selectedSolid == hexagonalPrism) {
+            prismModel = prismModel.mul(transformation);
+        } else if (selectedSolid == conicalSpiral) {
+            spiralModel = spiralModel.mul(transformation);
+        } else if (selectedSolid == torus) {
+            torusModel = torusModel.mul(transformation);
+        }
+    }
+
+    // Transformace tělesa kolem jeho vlastního počátku
+    private void transformSelectedSolidLocal(Mat4 transformation) {
+        if (selectedSolid == tetrahedron) {
+            tetrahedronModel = transformation.mul(tetrahedronModel);
+        } else if (selectedSolid == hexagonalPrism) {
+            prismModel = transformation.mul(prismModel);
+        } else if (selectedSolid == conicalSpiral) {
+            spiralModel = transformation.mul(spiralModel);
+        } else if (selectedSolid == torus) {
+            torusModel = transformation.mul(torusModel);
+        }
+    }
+
+    // Ovládání transformací vybraného tělesa
+    private boolean handleSolidKeyPressed(int keyCode) {
+        if (selectedSolid == null) {
+            return false;
+        }
+
+        switch (keyCode) {
+            case KeyEvent.VK_LEFT ->
+                    transformSelectedSolid(new Mat4Transl(0, 0.1, 0));
+
+            case KeyEvent.VK_RIGHT ->
+                    transformSelectedSolid(new Mat4Transl(0, -0.1, 0));
+
+            case KeyEvent.VK_UP ->
+                    transformSelectedSolid(new Mat4Transl(0, 0, 0.1));
+
+            case KeyEvent.VK_DOWN ->
+                    transformSelectedSolid(new Mat4Transl(0, 0, -0.1));
+
+            case KeyEvent.VK_PAGE_UP ->
+                    transformSelectedSolid(new Mat4Transl(0.1, 0, 0));
+
+            case KeyEvent.VK_PAGE_DOWN ->
+                    transformSelectedSolid(new Mat4Transl(-0.1, 0, 0));
+
+            // Rotace kolem osy X
+            case KeyEvent.VK_1 ->
+                    transformSelectedSolidLocal(new Mat4RotX(0.1));
+
+            case KeyEvent.VK_2 ->
+                    transformSelectedSolidLocal(new Mat4RotX(-0.1));
+
+// Rotace kolem osy Y
+            case KeyEvent.VK_3 ->
+                    transformSelectedSolidLocal(new Mat4RotY(0.1));
+
+            case KeyEvent.VK_4 ->
+                    transformSelectedSolidLocal(new Mat4RotY(-0.1));
+
+// Rotace kolem osy Z
+            case KeyEvent.VK_5 ->
+                    transformSelectedSolidLocal(new Mat4RotZ(0.1));
+
+            case KeyEvent.VK_6 ->
+                    transformSelectedSolidLocal(new Mat4RotZ(-0.1));
+
+            // Zvětšení tělesa
+            case KeyEvent.VK_PLUS, KeyEvent.VK_ADD, KeyEvent.VK_EQUALS ->
+                    transformSelectedSolidLocal(new Mat4Scale(1.1));
+
+// Zmenšení tělesa
+            case KeyEvent.VK_MINUS, KeyEvent.VK_SUBTRACT ->
+                    transformSelectedSolidLocal(new Mat4Scale(1.0 / 1.1));
+
+            default -> {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private void render() {
@@ -258,6 +347,13 @@ public class Controller {
     private void resetScene() {
         toolbar.getAxesCheckBox().setSelected(false);
         selectedSolid = null;
+
+        // Obnovení původních modelových matic
+        tetrahedronModel = new Mat4Transl(0.0, 0.85, 0.0);
+        prismModel = new Mat4Transl(0.0, -0.85, 0.0);
+        spiralModel = new Mat4Identity();
+        torusModel = new Mat4Transl(0.0, 0.0, -0.75);
+
         cameraController.reset();
         render();
     }
