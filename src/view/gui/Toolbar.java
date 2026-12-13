@@ -24,6 +24,8 @@ public final class Toolbar extends JPanel {
 
     private final Button resetButton;
     private final Button shapesButton;
+    private final Button showAllButton;
+    private final Button hideAllButton;
     private final CheckBox axesCheckBox;
     private final JPopupMenu shapesPopup;
     private final JPanel shapeOptionsPanel = new JPanel();
@@ -67,6 +69,8 @@ public final class Toolbar extends JPanel {
         actions.add(resetButton);
         add(actions, BorderLayout.EAST);
 
+        showAllButton = new Button("Zobrazit vše");
+        hideAllButton = new Button("Skrýt vše");
         shapesPopup = createShapesPopup();
     }
 
@@ -92,6 +96,14 @@ public final class Toolbar extends JPanel {
         shapeOptionsPanel.setOpaque(false);
         shapeOptionsPanel.setLayout(new BoxLayout(shapeOptionsPanel, BoxLayout.Y_AXIS));
         contents.add(shapeOptionsPanel, BorderLayout.CENTER);
+        // Tlačítka pro hromadné nastavení viditelnosti
+        JPanel visibilityActions = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        visibilityActions.setOpaque(false);
+
+        visibilityActions.add(showAllButton);
+        visibilityActions.add(hideAllButton);
+
+        contents.add(visibilityActions, BorderLayout.SOUTH);
         popup.add(contents);
         return popup;
     }
@@ -100,6 +112,10 @@ public final class Toolbar extends JPanel {
 
     public void registerShapeOption(String shapeName) {
         CheckBox option = new CheckBox(shapeName);
+
+        // Ve výchozím stavu jsou všechny objekty viditelné
+        option.setSelected(true);
+
         shapeOptions.put(shapeName, option);
         shapeOptionsPanel.add(option);
         shapeOptionsPanel.revalidate();
@@ -134,4 +150,11 @@ public final class Toolbar extends JPanel {
         return Collections.unmodifiableMap(shapeOptions);
     }
 
+    public Button getShowAllButton() {
+        return showAllButton;
+    }
+
+    public Button getHideAllButton() {
+        return hideAllButton;
+    }
 }

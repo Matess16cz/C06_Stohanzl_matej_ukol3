@@ -75,6 +75,7 @@ public class Controller {
     }
 
     public void init() {
+        registerShapeOptions();
         registerToolbarActions();
         registerShapesPopupListener();
         registerInputListeners();
@@ -86,6 +87,47 @@ public class Controller {
         toolbar.getAxesCheckBox().addActionListener(_ -> render());
         toolbar.getResetButton().addActionListener(_ -> resetScene());
         toolbar.getShapesButton().addActionListener(_ -> showShapesMenu());
+
+        // Překreslení scény při změně viditelnosti objektu
+        toolbar.getShapeOptions().values().forEach(option ->
+                option.addActionListener(e -> {
+                    selectedSolid = null;
+                    render();
+                })
+        );
+
+        // Zobrazení všech objektů
+        toolbar.getShowAllButton().addActionListener(e -> {
+            toolbar.getShapeOptions().values().forEach(option ->
+                    option.setSelected(true)
+            );
+            render();
+        });
+
+// Skrytí všech objektů
+        toolbar.getHideAllButton().addActionListener(e -> {
+            toolbar.getShapeOptions().values().forEach(option ->
+                    option.setSelected(false)
+            );
+            selectedSolid = null;
+            render();
+        });
+    }
+
+    // Registrace objektů do nabídky zobrazovaných tvarů
+    private void registerShapeOptions() {
+        toolbar.registerShapeOption("Čtyřstěn");
+        toolbar.registerShapeOption("Šestiboký hranol");
+        toolbar.registerShapeOption("Torus");
+        toolbar.registerShapeOption("Kuželová spirála");
+        toolbar.registerShapeOption("Fergusonova kubika");
+        toolbar.registerShapeOption("Bézierova kubika");
+        toolbar.registerShapeOption("Coonsova kubika");
+    }
+
+    // Kontrola viditelnosti objektu
+    private boolean isShapeVisible(String shapeName) {
+        return toolbar.getShapeOptions().get(shapeName).isSelected();
     }
 
     private void showShapesMenu() {
@@ -170,10 +212,23 @@ public class Controller {
                 torusModel
         };
 
+        String[] shapeNames = {
+                "Čtyřstěn",
+                "Šestiboký hranol",
+                "Kuželová spirála",
+                "Torus"
+        };
+
         double minDistance = 8.0;
         selectedSolid = null;
 
         for (int i = 0; i < solids.length; i++) {
+
+            // Skrytá tělesa nelze vybrat
+            if (!isShapeVisible(shapeNames[i])) {
+                continue;
+            }
+
             double distance = meshRenderer.distanceToSolid(
                     solids[i],
                     models[i],
@@ -285,73 +340,86 @@ public class Controller {
         Camera camera = cameraController.getCamera();
         Mat4 projection = cameraController.getProjection();
 
-        meshRenderer.renderTransformed(
-                tetrahedron,
-                tetrahedronModel,
-                camera,
-                projection,
-                selectedSolid == tetrahedron
-                        ? Color.yellow.getRGB()
-                        : Color.cyan.getRGB()
-        );
+        if (isShapeVisible("Čtyřstěn")) {
+            meshRenderer.renderTransformed(
+                    tetrahedron,
+                    tetrahedronModel,
+                    camera,
+                    projection,
+                    selectedSolid == tetrahedron
+                            ? Color.yellow.getRGB()
+                            : Color.cyan.getRGB()
+            );
+        }
 
-        meshRenderer.renderTransformed(
-                hexagonalPrism,
-                prismModel,
-                camera,
-                projection,
-                selectedSolid == hexagonalPrism
-                        ? Color.yellow.getRGB()
-                        : Color.magenta.getRGB()
-        );
+        if (isShapeVisible("Šestiboký hranol")) {
+            meshRenderer.renderTransformed(
+                    hexagonalPrism,
+                    prismModel,
+                    camera,
+                    projection,
+                    selectedSolid == hexagonalPrism
+                            ? Color.yellow.getRGB()
+                            : Color.magenta.getRGB()
+            );
+        }
 
-        meshRenderer.renderTransformed(
-                conicalSpiral,
-                spiralModel,
-                camera,
-                projection,
-                selectedSolid == conicalSpiral
-                        ? Color.yellow.getRGB()
-                        : Color.green.getRGB()
-        );
+        if (isShapeVisible("Kuželová spirála")) {
+            meshRenderer.renderTransformed(
+                    conicalSpiral,
+                    spiralModel,
+                    camera,
+                    projection,
+                    selectedSolid == conicalSpiral
+                            ? Color.yellow.getRGB()
+                            : Color.green.getRGB()
+            );
+        }
 
-        meshRenderer.renderTransformed(
-                torus,
-                torusModel,
-                camera,
-                projection,
-                selectedSolid == torus
-                        ? Color.yellow.getRGB()
-                        : Color.orange.getRGB()
-        );
+        if (isShapeVisible("Torus")){
+            meshRenderer.renderTransformed(
+                    torus,
+                    torusModel,
+                    camera,
+                    projection,
+                    selectedSolid == torus
+                            ? Color.yellow.getRGB()
+                            : Color.orange.getRGB()
+            );
+        }
 
-        // Vykreslení Fergusonovy kubiky
-        meshRenderer.renderTransformed(
-                ferguson,
-                tetrahedronModel,
-                camera,
-                projection,
-                new Color(255, 100, 100).getRGB()
-        );
+        if (isShapeVisible("Fergusonova kubika")){
+            // Vykreslení Fergusonovy kubiky
+            meshRenderer.renderTransformed(
+                    ferguson,
+                    tetrahedronModel,
+                    camera,
+                    projection,
+                    new Color(255, 100, 100).getRGB()
+            );
+        }
 
-        // Vykreslení Bézierovy kubiky
-        meshRenderer.renderTransformed(
-                bezier,
-                prismModel,
-                camera,
-                projection,
-                new Color(100, 150, 255).getRGB()
-        );
+        if (isShapeVisible("Bézierova kubika")){
+            // Vykreslení Bézierovy kubiky
+            meshRenderer.renderTransformed(
+                    bezier,
+                    prismModel,
+                    camera,
+                    projection,
+                    new Color(100, 150, 255).getRGB()
+            );
+        }
 
-// Vykreslení Coonsovy kubiky
-        meshRenderer.renderTransformed(
-                coons,
-                torusModel,
-                camera,
-                projection,
-                new Color(255, 150, 220).getRGB()
-        );
-
+        if (isShapeVisible("Coonsova kubika")){
+            // Vykreslení Coonsovy kubiky
+            meshRenderer.renderTransformed(
+                    coons,
+                    torusModel,
+                    camera,
+                    projection,
+                    new Color(255, 150, 220).getRGB()
+            );
+        }
 
         // Draw the X, Y, and Z axes only when selected; apply view and projection, but no object model transform.
         if (toolbar.getAxesCheckBox().isSelected()) {
@@ -365,6 +433,10 @@ public class Controller {
     private void resetScene() {
         toolbar.getAxesCheckBox().setSelected(false);
         selectedSolid = null;
+        // Obnovení viditelnosti všech objektů
+        toolbar.getShapeOptions().values().forEach(option ->
+                option.setSelected(true)
+        );
 
         // Obnovení původních modelových matic
         tetrahedronModel = new Mat4Transl(0.0, 0.85, 0.0);
